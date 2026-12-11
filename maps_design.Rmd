@@ -16,31 +16,27 @@ if (!requireNamespace("renv", quietly = TRUE)) install.packages("renv")
 renv::activate()
 renv::restore()
 
-install.packages('sf') # Provides functions to read, write, and manipulate spatial vector data (points, lines, polygons).
-library(sf)
+library(sf) # Provides functions to read, write, and manipulate spatial vector data (points, lines, polygons).
 
-install.packages('data.table') # Provides functions for efficient manipulation and processing of large tabular datasets.
-library(data.table)
+library(data.table) # Provides functions for efficient manipulation and processing of large tabular datasets.
 
-install.packages('terra') # Used for handling, analyzing, and visualizing spatial raster data.
-library(terra)
+library(terra) # Used for handling, analyzing, and visualizing spatial raster data.
 
-install.packages('ravetools') # for the function convolve_image
-library(ravetools)
+library(ravetools) # for the function convolve_image
 
-install.packages('dplyr') # Provides functions for common data manipulation tasks such as filtering, selecting, and summarizing data.
-library(dplyr)
+library(dplyr) # Provides functions for common data manipulation tasks such as filtering, selecting, and summarizing data.
 
-install.packages('raster') # Provides functions to read, write, manipulate, and analyze raster (grid-based) spatial data.
-library(raster)
+library(raster) # Provides functions to read, write, manipulate, and analyze raster (grid-based) spatial data.
 
 # For plotting
 
-install.packages('ggplot2') # Used to create data visualizations using the grammar of graphics framework.
-library(ggplot2)
+library(ggplot2) # Used to create data visualizations using the grammar of graphics framework.
 
-install.packages("cowplot") # Provides functions for aligning and combining multiple ggplot2 plots.
-library(cowplot)
+library(cowplot) # Provides functions for aligning and combining multiple ggplot2 plots.
+
+# Those packages are in renv but seem not to be used
+deps <- renv::dependencies()
+deps[deps$Package %in% c("fftw", "fftwtools", "imager"), ]
 
 ```
 
@@ -79,7 +75,7 @@ raster_1km_human_population_path <- file.path(
 )
 # Read the 1km resolution raster
 raster_1km_human_population <- terra::rast(raster_1km_human_population_path)
-plot(raster_1km_human_population)
+terra::plot(raster_1km_human_population)
 
 # It is not distinguishing different type of absence of population: inland (should be 0) and oceans (should be NA)
 # So we are using a file with the coastlines to make this disctinction
@@ -300,7 +296,7 @@ cat("Total unrealised carbon stock in MgC due to abandonment:", round(total_unr_
 
 **2 Climate change adaptation**
 
-Current = high effectivement mesh size
+Current = high effective mesh size
 
 ```{r}
 
@@ -335,6 +331,10 @@ Benefits = climate velocity
 
 ```{r}
 
+# The climate velocity file is available in "data/raw"
+# For information this is the method to calculate the climate velocity 
+
+###
 #The data is from WorldClim
 #The future temp. prediction is for 2061-2080 using the CMCC-ESM2 for ssp245 at 30S or 1km resolution
 #The historical temp. map is an average across 1970-2000, at 1km resolution 
@@ -365,20 +365,35 @@ ClimateF_EU_proj <- project(ClimateF_EU, "EPSG:3035", res = 1000)
 #First, the temporal gradient is calculated.
 #The future prediction and the historical data is subtracted, and thereafter divided by the number of years the two layers span across
 #In this case a total of 80 years
-Temporal <- (ClimateF_EU_proj - ClimateH_EU_proj) / 80
+Temporal <- (ClimateF_EU_proj  - ClimateH_EU_proj) / 80
 
-#Then the spatial gradient is estimated using the slope-function from 'terra'
+#Then the spaital gradient is estimated using the slope-function from 'terra'
 Spatial <- terra::terrain(ClimateH_EU_proj, v='slope', neighbors=8, unit='degrees')
-Spatial_01 <- Spatial + 0.0001
 
-#Calculate CCV and save raster
-CVV <- Temporal / Spatial_01
-plot(CVV)
-writeRaster(CVV, "File Directory/CCV_new.tif", overwrite = TRUE)
+#Climate change Velocity is estimated by dividing the two gradients.
+#Function for dividing the two gradients with no limiter on the spatial layer
+#However, if either of the two layers has a 0-value, the result will be set to 0
+#instead of NA due to division by 0
+function_Nolimit <- function(a, b) {
+  ifelse(a == 0 | b == 0, 0, a / b)
+}
+# Apply the function to the two rasters
+CCV <- terra::lapp(
+  c(Temporal, Spatial),
+  fun = function_Nolimit
+)
+#Log transform CV raster
+Log_CCV <- log(CCV)
 
-# Climate velocity
+###
+# Importation of climate velocity file
+# Path to file
+climate_velocity_path <- file.path(
+  data_raw_dir,
+  "CV_data_cropped_to_europe.tif"
+)
+cv <- terra::rast(climate_velocity_path)
 
-cv <- terra::rast("path")
 plot(cv)
 crs(cv) == crs(ref_raster)             # Coordinate system
 res(cv) == res(ref_raster)             # Resolution
@@ -468,7 +483,7 @@ species of interest
 
 # Define the extent and resolution for the raster
 extent_raster <- terra::ext(SPECIES_OCC_binary_fishnet)
-res <- 10000  # Define your desired resolution
+res <- 10000  # Define the desired resolution
 # Create an empty raster with the defined extent and resolution
 r <- terra::rast(extent_raster, resolution = res, crs = crs(SPECIES_OCC_binary_fishnet))
 # List of columns to rasterize
@@ -692,10 +707,6 @@ species_probability_stack_2 <- c(species_probability_stack, sum_raster)
 # Plot results
 plot(species_probability_stack_2)
 
-#Export
-#output_file_Proba <- ("S:/Magali_Weissgerber/Species raster for social benefit of rewilding/SP_expansion_probability_250106.tif")
-#writeRaster(species_probability_stack_2, output_file_Proba, overwrite=TRUE)
-
 ```
 
 **3.2 - determining social benefit**
@@ -841,8 +852,8 @@ plot(convolved_raster_LC, main = "Convolved Raster with Identity Kernel")
 
 # Step 6: mask the ocean
 
-# Step 6.1: import the inland shapefile
-inland_shapefile <- st_read("S:/Magali_Weissgerber/Europe frontiers_scratch/NUT3_from_rewilding_folder/Europe_limit_from_nut3_dissolve.shp")
+# Step 6.1: we use the inland raster
+plot(inland_raster)
 
 # Step 6.2: mask the output raster
 convolved_raster_masked_LC <- mask(convolved_raster_LC, inland_raster)
@@ -858,10 +869,6 @@ plot(convolved_raster_masked_LC,
      breaks = q_breaks, 
      col = hcl.colors(10, "YlOrRd", rev = TRUE), 
      main = "Convolved Raster (Quantile Breaks) large carnivores")
-
-# Step 7: export
-#output_file_WTT_masked <- ("S:/Magali_Weissgerber/Species raster for social benefit of rewilding/WTT_LC_raster_masked_240925.tif")
-#writeRaster(convolved_raster_masked_LC, output_file_WTT_masked, overwrite=TRUE)
 
 ```
 
@@ -961,8 +968,8 @@ plot(convolved_raster_LH, main = "Convolved Raster with Identity Kernel")
 
 # Step 6: mask the ocean
 
-# Step 6.1: import the inland shapefile
-inland_shapefile <- st_read("S:/Magali_Weissgerber/Europe frontiers_scratch/NUT3_from_rewilding_folder/Europe_limit_from_nut3_dissolve.shp")
+# Step 6.1: we use the inland raster
+plot(inland_raster)
 
 # Step 6.2: mask the output raster
 convolved_raster_masked_LH <- mask(convolved_raster_LH, inland_raster)
@@ -979,13 +986,9 @@ plot(convolved_raster_masked_LH,
      col = hcl.colors(10, "YlOrRd", rev = TRUE), 
      main = "Convolved Raster (Quantile Breaks) large herbivores")
 
-#Step 7: export
-
 ```
 
-for each cell multiply the wildlife status (current presence where cell
-value = 1 and comeback probability where cell value is between 0 and 1)
-with the sum of people travelling
+Prepare a stack raster with all mammals data (occupancy, probability) and WTT 
 
 ```{r}
 
@@ -1004,8 +1007,6 @@ WTT_occ_proba_SB_stack <- c(convolved_raster_masked_LC, convolved_raster_masked_
 names(WTT_occ_proba_SB_stack)[1:2] <- c("WTT_LC", "WTT_LH")
 plot(WTT_occ_proba_SB_stack)
 
-#writeRaster(WTT_occ_proba_SB_stack, output_WTT_occ_proba_SB_stack, overwrite=TRUE)
-
 ```
 
 Clean data for Social benefits map: number of people travelling, current
@@ -1019,12 +1020,13 @@ compareGeom(WTT_occ_proba_SB_stack, ref_raster)
 WTT_average = (WTT_occ_proba_SB_stack$WTT_LC + WTT_occ_proba_SB_stack$WTT_LH) / 2
 plot(WTT_average) 
 
-# Where species already as binary
-# Current distribution binary (= with only 1s)
+# We want layer showing different status regarding species.
+# First Where species are already prensent, so where the sum of occupancy is higher than 1
 M_sum_binary <- ifel(WTT_occ_proba_SB_stack$M_sum > 0, 1, NA)
 plot(M_sum_binary)
 
-# Potential expansion with a combined probability of at least 0.5 (threshold)
+# Second, where there is a potential expansion. 
+# we set a treshold at 0.5, so it indicate a combined probability of at least 0.5 (threshold)
 P_SUM_threshold <- classify(WTT_occ_proba_SB_stack$P_SUM, matrix(c(-Inf, 0.5, 0, 0.5, Inf, 1), ncol = 3, byrow = TRUE))
 # Plot to check
 plot(P_SUM_threshold, main = "Binary probability (>0.5 = 1)")
@@ -1133,18 +1135,17 @@ countries <- st_read(countries_path, quiet = TRUE)
 plot(countries)
 
 # 2. Reproject vector data to match inland_raster
-herding_poly <- project(herding_poly, crs(inland_raster))
+herding_poly <- st_transform(herding_poly, crs(inland_raster))
 plot(herding_poly)
-countries <- project(countries, crs(inland_raster))
+countries <- st_transform(countries, crs(inland_raster))
 names(countries)
 
 # 3. Convert inland raster to polygon (to define valid inland zones)
-inland_poly <- as.polygons(inland_raster, dissolve=TRUE, na.rm=TRUE)
-plot(inland_poly)
+plot(inland_shapefile)
 
 # 4. Clip the herding polygon by inland extent
 herding_poly <- st_as_sf(herding_poly)
-inland_poly <- st_as_sf(inland_poly)
+inland_poly <- st_as_sf(inland_shapefile)
 # Intersect
 herding_clipped <- st_intersection(herding_poly, inland_poly)
 
@@ -1212,8 +1213,8 @@ plot(conflict_raster_stack_complete)
 
 ```
 
-To visualize the conflicts we consider livestock and carnivores Canis
-lupus and Ursus arctos. Here are clean data for social conflicts: 1)
+To visualize the conflicts we consider livestock and carnivores (Canis
+lupus and Ursus arctos). Here we prepare clean data for mapping social conflicts: 1)
 livestock density, 2) current Canis lupus and Ursus arctos distribution,
 3) potential Canis lupus and Ursus arctos distribution
 
@@ -1374,8 +1375,8 @@ map_hanpp <- ggplot(df_hanpp, aes(x = x, y = y, fill = value)) +
     labels = nat_labels["1"],   # only show "Natural areas" in legend
     name = "Naturalness"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1430,8 +1431,8 @@ map_meff <- ggplot(df_meff, aes(x = x, y = y, fill = value)) +
     labels = meff_labels["1"],   # only show orange in legend
     name = "Effective mesh size"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1487,8 +1488,8 @@ map_species_current <- ggplot(df_M_sum_binary, aes(x = x, y = y, fill = value)) 
     labels = ecotourism_labels["1"],   # only show orange in legend
     name = "Current distribution without expansion"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1544,8 +1545,8 @@ map_carnivores <- ggplot(df_M_CN_UA_binary, aes(x = x, y = y, fill = value)) +
     labels = carnivores_labels["1"],   # only show orange in legend
     name = "Current distribution without expansion"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1602,8 +1603,8 @@ map_aband <- ggplot(df_aband, aes(x = x, y = y, fill = value)) +
     labels = aband_labels["1"],   # only show purple in legend
     name = "Abandonment status"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1658,8 +1659,8 @@ map_mam_exp <- ggplot(df_mam_exp, aes(x = x, y = y, fill = value)) +
     labels = mam_exp_labels["1"],   # only show purple in legend
     name = "Potential mammal expansion"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1714,8 +1715,8 @@ map_carn_exp <- ggplot(df_carn_exp, aes(x = x, y = y, fill = value)) +
     labels = carn_exp_labels["1"],   # only show purple in legend
     name = "Potential carnivore expansion"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1778,8 +1779,8 @@ map_carbon <- ggplot(df_carbon, aes(x = x, y = y, fill = bin)) +
     labels = round(breaks_carbon[-1], 2),   # numeric labels from quantile breaks
     name = "Potential carbon storage (tC/km2)"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1840,8 +1841,8 @@ map_cv <- ggplot(df_cv, aes(x = x, y = y, fill = bin)) +
     labels = round(breaks_cv[-1], 2),   # numeric labels from quantile breaks
     name = "Climate velocity (km/year)"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1902,8 +1903,8 @@ map_WTT <- ggplot(df_WTT, aes(x = x, y = y, fill = bin)) +
     labels = round(breaks_WTT[-1], 2),   # numeric labels from quantile breaks
     name = "People travelling (count/km2)"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -1964,8 +1965,8 @@ map_livestock <- ggplot(df_livestock, aes(x = x, y = y, fill = bin)) +
     labels = round(breaks_livestock[-1], 2),   # numeric labels from quantile breaks
     name = "Livestock density (count/km²)"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -2059,8 +2060,8 @@ pot_carbon_abandonment_df <- pot_carbon_abandonment_df %>%
 pot_carbon_abandonment_map <- ggplot() +
   geom_tile(data = pot_carbon_abandonment_df, aes(x = x, y = y, fill = color)) +
   scale_fill_identity() +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -2231,8 +2232,8 @@ cv_abandonment_df <- cv_abandonment_df %>%
 cv_abandonment_map <- ggplot() +
   geom_tile(data = cv_abandonment_df, aes(x = x, y = y, fill = color)) +
   scale_fill_identity() +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -2371,9 +2372,15 @@ WTT_classified <- classify(WTT_ceil, rcl = matrix(c(
 
 # Step 2: Combine species logic for binary mapping (exclusive values)
 # Prioritize M_SUM > P_SUM > No species
-WTT_M_sum <- ifel(M_sum_binary_sub == 1 & P_SUM_threshold == 0, WTT_classified + 20, NA)
-WTT_P_sum <- ifel(P_SUM_threshold == 1 & M_sum_binary_sub == 0, WTT_classified + 10, NA)
-WTT_no_species <- ifel(M_sum_binary_sub == 0 & P_SUM_threshold == 0, WTT_classified, NA)
+
+WTT_M_sum <- ifel((M_sum_binary_sub == 1) & (P_SUM_threshold == 0), WTT_classified + 20, NA)
+WTT_P_sum <- ifel((P_SUM_threshold == 1), (WTT_classified + 10), NA)
+WTT_no_species <- ifel(
+  (P_SUM_threshold == 0) &
+    (is.na(M_sum_binary_sub) | M_sum_binary_sub != 1),
+  WTT_classified,
+  NA
+)
 
 # Step 3: Combine using cover() to prioritize non-NA in order
 WTT_species_combined <- merge(WTT_no_species, WTT_P_sum, WTT_M_sum)
@@ -2407,8 +2414,8 @@ WTT_species_df <- WTT_species_df %>%
 WTT_species_map <- ggplot() +
   geom_tile(data = WTT_species_df, aes(x = x, y = y, fill = color)) +
   scale_fill_identity() +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -2572,8 +2579,9 @@ plot(livestock_classified_10)
 
 # Step 3: Encode states
 livestock_M <- ifel(M_sub == 1 & P_CN_UA_threshold == 0, livestock_classified_10 + 20, NA)
-livestock_P <- ifel(P_CN_UA_threshold == 1 & M_sub == 0, livestock_classified_10 + 10, NA)
-livestock_none <- ifel(M_sub == 0 & P_CN_UA_threshold == 0, livestock_classified_10, NA)
+livestock_P <- ifel(P_CN_UA_threshold == 1, livestock_classified_10 + 10, NA)
+livestock_none <- ifel((P_CN_UA_threshold == 0) &
+    (is.na(M_sub) | M_sub != 1), livestock_classified_10, NA)
 
 # Step 4: Merge the rasters
 livestock_combined <- merge(livestock_none, livestock_P, livestock_M)
@@ -2607,8 +2615,8 @@ livestock_df <- livestock_df %>%
 livestock_map <- ggplot() +
   geom_tile(data = livestock_df, aes(x = x, y = y, fill = color)) +
   scale_fill_identity() +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2) +
   coord_sf(xlim = c(2635973, 6525973), ylim = c(1448659, 5415659), expand = FALSE) +
   theme_minimal() +
   theme(
@@ -2701,7 +2709,7 @@ ggsave(
 ############ Combine map and legend
 
 # Combine the fixed legend with the map
-final_plot <- plot_grid(livestock_map, livestock_legend, ncol = 2)
+final_plot <- cowplot::plot_grid(livestock_map, livestock_legend, ncol = 2)
 
 # Save combined
 ggsave(
@@ -2777,7 +2785,7 @@ cv80      <- cv_top80_stack
 wtt80     <- wtt_top80_stack
 livestock80 <- livestock_top80_stack
 
-### When they never overlapp
+### When they never overlap
 
 # Function to isolate exclusive presence (1) while others are 0
 only_one <- function(target, others) {
@@ -2878,8 +2886,8 @@ map_opportunities_one <- ggplot(map_df, aes(x = x, y = y, fill = factor(category
     name = "Single rewilding opportunity"
   ) +
   # Add country borders and coastlines
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973), 
     ylim = c(1448659, 5415659),
@@ -2988,8 +2996,8 @@ map_opportunities_two <- ggplot(map_df, aes(x = x, y = y, fill = factor(category
     name = "Two rewilding opportunities"
   ) +
   # Add country borders and coastlines
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),  # adapte les limites si nécessaire
     ylim = c(1448659, 5415659),
@@ -3091,8 +3099,8 @@ map_opportunities_three <- ggplot(map_df, aes(x = x, y = y, fill = factor(catego
     name = "Three rewilding opportunities"
   ) +
   # Add country borders and coastlines
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),  # adapte les limites si nécessaire
     ylim = c(1448659, 5415659),
@@ -3159,8 +3167,8 @@ map_opportunities_four <- ggplot(map_df, aes(x = x, y = y, fill = factor(categor
     labels = category_labels,
     name = "Four rewilding opportunities"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -3237,8 +3245,8 @@ map_opportunities_number <- ggplot(map_df_final, aes(x = x, y = y, fill = factor
     labels = category_labels,
     name = "Rewilding potential"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -3303,8 +3311,8 @@ map_combined_carbon <- ggplot(df_combined, aes(x = x, y = y, fill = category)) +
     labels = combined_labels[c("1", "2")],
     name = "CC mitigation opportunity"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -3371,8 +3379,8 @@ map_combined_cv <- ggplot(df_combined, aes(x = x, y = y, fill = category)) +
     labels = combined_labels[c("1", "2")],
     name = "CC adaptation opportunity"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -3439,8 +3447,8 @@ map_combined_wtt <- ggplot(df_combined, aes(x = x, y = y, fill = category)) +
     labels = combined_labels[c("1", "2")],
     name = "Ecotourism opportunity"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
@@ -3508,8 +3516,8 @@ map_combined_livestock <- ggplot(df_combined, aes(x = x, y = y, fill = category)
     labels = combined_labels[c("1", "2")],
     name = "Low conflict opportunity"
   ) +
-  geom_sf(data = country_borders, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
-  geom_sf(data = coastlines, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = country_borders_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
+  geom_sf(data = coastlines_shapefile, fill = NA, color = "black", size = 0.2, inherit.aes = FALSE) +
   coord_sf(
     xlim = c(2635973, 6525973),
     ylim = c(1448659, 5415659),
