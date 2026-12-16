@@ -1,4 +1,4 @@
-# Toward Climate-Smart Rewilding: An Integrated Framework for Biodiversity, Climate Change, and Society
+﻿# Toward Climate-Smart Rewilding: An Integrated Framework for Biodiversity, Climate Change, and Society
 
 ### Study overview
 
@@ -41,10 +41,18 @@ These layers are mapped separately and then overlaid to identify areas of ecolog
 #### 1. Climate change mitigation
 
 **Current ecological condition.** Areas with relatively low human appropriation of net primary production (HANPP) were used to represent lower-intensity land use and more natural disturbance regimes. The analysis used the European HANPP dataset developed by Plutzar et al. (2016), adapted to cover the complete study area. The original data are available from the [BOKU Institute of Social Ecology](https://boku.ac.at/wiso/isec/data-download). A newer global HANPP time series is available from [Matej et al. (2025)](https://www.nature.com/articles/s41597-025-04788-1), but was not used in the published analysis.
+Full reference: 
+C. Plutzar, C. Kroisleitner, H. Haberl, T. Fetzel, C. Bulgheroni, T. Beringer, P. Hostert, T. Kastner, T. Kuemmerle, C. Lauk, C. Levers, M. Lindner, D. Moser, D. Müller, M. Niedertscheider, M. L. Paracchini, S. Schaphoff, P. H. Verburg, P. J. Verkerk, and K.-H. Erb, "Changes in the spatial patterns of human appropriation of net primary production (HANPP) in Europe 1990-2006," Regional Environmental Change, vol. 16, no. 5, pp. 1225-1238, 2016. (https://boku.ac.at/wiso/isec/data-download) Those data were adapted to fill the entire area (original dataset limited to the EU). We chose those data for their regional precision. 
+Matej, S., Weidinger, F., Kaufmann, L., Roux, N., Gingrich, S., Haberl, H., ... & Erb, K. H. (2025). A global land-use data cube 1992–2020 based on the Human Appropriation of Net Primary Production. Scientific Data, 12(1), 511. and download at https://www.nature.com/articles/s41597-025-04788-1 
 
 **Potential rewilding intervention.** Agricultural abandonment was mapped using the 1-km projections of Ceaușu et al. (2015), produced with the Dyna-CLUE land-use model under four VOLANTE socio-economic scenarios. These scenarios represent alternative trajectories of agricultural practices, urban expansion, policy, and governance. Grid cells were retained as potential rewilding areas when abandonment occurred under at least one scenario. The underlying modeling approach is described by [Verburg and Overmars (2009)](https://doi.org/10.1007/s10980-009-9355-7).
+Full reference: 
+Ceaușu, S., Hofmann, M., Navarro, L. M., Carver, S., Verburg, P. H., & Pereira, H. M. (2015). Mapping opportunities and challenges for rewilding in Europe. Conservation Biology, 29(4), 1017-1027. They employed the Dyna-CLUE land-use change model at a 1 km resolution (Verburg, P. H., & Overmars, K. P. (2009). Combining top-down and bottom-up dynamics in land use modeling: Exploring the future of abandoned farmlands in Europe with the Dyna-CLUE model. Landscape Ecology, 24(9), 1167–1181. https://doi.org/10.1007/s10980-009-9355-7) under four socio-economic VOLANTE scenarios. These scenarios capture alternative trajectories of agricultural practices, urban expansion, and policy frameworks across Europe, allowing for the identification of areas most susceptible to farmland abandonment under divergent socio-economic and governance conditions.
+The original data distinguishes 4 categories: 1 = one scenario of abandonment is happening, 2 = two scenarios of abandonment are happening, 3 = three scenarios of abandonment are happening, 4 = four scenarios of abandonment are happening. We decided to include all cases where at least one scenario was happening.
 
 **Rewilding outcome.** Climate mitigation potential was evaluated using estimates of potential and unrealized carbon storage in aboveground biomass, belowground biomass, and soil organic carbon from [Walker et al. (2022)](https://doi.org/10.1073/pnas.2111312119). Potential carbon storage was mapped, while unrealized storage was used to estimate the additional carbon that could be retained if projected abandonment were realized. The complete source dataset is available through [Harvard Dataverse](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/DSDDQK).
+Full reference: 
+Walker, W.S., S.R. Gorelik, S.C. Cook-Patton, A. Baccini, M.K. Farina, K.K. Solvik, P.W. Ellis, J. Sanderman, R.A. Houghton, S.M. Leavitt, C.R. Schwalm, and B.W. Griscom. 2022. The global potential for increased storage of carbon on land. Proceedings of the National Academy of Sciences.doi: 10.1073/pnas.2111312119
 
 #### 2. Climate change adaptation
 
@@ -61,6 +69,10 @@ Effective mesh size was calculated in a 10 x 10 km moving window using ESA land-
 **Potential rewilding intervention.** The same agricultural-abandonment layer used in the mitigation analysis was applied to identify land that could potentially be restored as habitat or incorporated into climate-tracking corridors.
 
 **Rewilding outcome.** Climate adaptation potential was represented by climate velocity, following [Loarie et al. (2009)](https://doi.org/10.1038/nature08649). Annual mean temperature (BIO1) was obtained from WorldClim 2.1 at 30-arc-second resolution. Historical conditions for 1970-2000 were compared with CMIP6 projections for 2061-2080 from CMCC-ESM2 under SSP2-4.5. The annualized temporal temperature gradient was related to the spatial temperature gradient to estimate the rate at which climatic conditions are displaced across the landscape. Additional information on the climate surfaces is provided by [Fick and Hijmans (2017)](https://doi.org/10.1002/joc.5086).
+Full reference: 
+Loarie, S. R., Duffy, P. B., Hamilton, H., Asner, G. P., Field, C. B., & Ackerly, D. D. (2009). The velocity of climate change. Nature, 462(7276), 1052–1055. https://doi.org/10.1038/nature08649
+Fick, S. E., & Hijmans, R. J. (2017). WorldClim 2: New 1‐km spatial resolution climate surfaces for global land areas. International Journal Climatology, 37(12), 4302–4315. https://doi.org/10.1002/joc.5086
+
 
 #### 3. Social benefits and risks of wildlife recovery
 
@@ -68,7 +80,7 @@ Effective mesh size was calculated in a 10 x 10 km moving window using ESA land-
 
 The tourism analysis used eight focal species: Alpine ibex, brown bear, elk, European bison, Eurasian lynx, gray wolf, Iberian ibex, and Iberian lynx. The conflict analysis focused on brown bear and gray wolf.
 
-**Potential rewilding intervention.** Potential range expansion was estimated from the distance between currently unoccupied cells and the nearest occupied cell. Records coded as uncertain presence were treated as absence. For each unoccupied 10 x 10 km cell, colonization probability declined exponentially with distance ($d$), using a 60-km half-distance based on wolf dispersal:
+**Potential rewilding intervention.** Potential range expansion was estimated from the distance between currently unoccupied cells and the nearest occupied cell. Records coded as uncertain presence were treated as absence (initial code: 0 = species absent, 1 = species present and 9 = species uncertain presence). For each unoccupied 10 x 10 km cell, colonization probability declined exponentially with distance ($d$), using a 60-km half-distance based on wolf dispersal:
 
 $$
 p(d) = \exp\left(-\frac{\ln(2)}{60}d\right)
@@ -76,13 +88,21 @@ $$
 
 Cells already occupied were assigned no additional colonization probability. At a distance of 10 km, the maximum probability for the nearest unoccupied cell is approximately 0.89.
 
+Full reference:
+Fernández, N., Torres, A., Wolf, F., Quintero, L., & Pereira, H. M. (2020). Boosting Ecological Restoration for a Wilder Europe. Halle-Wittenberg: German Centre for Integrative Biodiversity Research (iDiv) and Martin-Luther-Universität
+ 
 **Social benefit: wildlife tourism.** Tourism potential combines current and projected large-mammal occurrence with human population density and people's willingness to travel to observe wildlife. The willingness-to-travel distribution follows [Giergiczny et al. (2022)](https://doi.org/10.1038/s41598-022-17862-0). A complementary lognormal cumulative distribution function and spatial convolution were used to estimate the number of potential visitors reaching each cell.
+Full reference: 
+Giergiczny, M., Swenson, J. E., Zedrosser, A., & Selva, N. (2022). Large carnivores and naturalness affect forest recreational value. Scientific Reports, 12(1), 13692. https://doi.org/10.1038/s41598-022-17862-0
 
 **Social risk: livestock-predator conflict.** Conflict risk was estimated by overlaying potential brown bear and gray wolf expansion with the density of cattle, sheep, and goats, together with reindeer occurrence in Scandinavia. Livestock distributions were obtained from Gilbert et al. (2018):
 
 - [Cattle density](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GIVQ75)
 - [Sheep density](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/BLWPZN)
 - [Goat density](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/OCPH42)
+
+Full reference: 
+Gilbert, M., Nicolas, G., Cinardi, G., Van Boeckel, T. P., Vanwambeke, S. O., Wint, G. R. W., & Robinson, T. P. (2018). Global distribution data for cattle, buffaloes, horses, sheep, goats, pigs, chickens and ducks in 2010. Scientific Data, 5(1), 180227
 
 ### Study area and supporting layers
 
@@ -129,7 +149,7 @@ Place the downloaded source data in `data/raw/`. The workflow generates or store
 ### Publication and citation
 
 - **Published article:** [Stark et al. (2026), *One Earth*](https://doi.org/10.1016/j.oneear.2026.101704)
-- **Data and code:** [Zenodo repository](https://doi.org/10.5281/zenodo.20265711)
+- **Data and code:** [Zenodo repository](https://doi.org/10.5281/zenodo.25096305)
 
 Stark, G., Weissgerber, M., Fernández, N., et al. (2026). Toward climate-smart rewilding: An integrated framework for biodiversity, climate change, and society. *One Earth*, 9, 101704. https://doi.org/10.1016/j.oneear.2026.101704
 
