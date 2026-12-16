@@ -41,16 +41,19 @@ These layers are mapped separately and then overlaid to identify areas of ecolog
 #### 1. Climate change mitigation
 
 **Current ecological condition.** Areas with relatively low human appropriation of net primary production (HANPP) were used to represent lower-intensity land use and more natural disturbance regimes. The analysis used the European HANPP dataset developed by Plutzar et al. (2016), adapted to cover the complete study area. The original data are available from the [BOKU Institute of Social Ecology](https://boku.ac.at/wiso/isec/data-download). A newer global HANPP time series is available from [Matej et al. (2025)](https://www.nature.com/articles/s41597-025-04788-1), but was not used in the published analysis.
+
 Full reference: 
 C. Plutzar, C. Kroisleitner, H. Haberl, T. Fetzel, C. Bulgheroni, T. Beringer, P. Hostert, T. Kastner, T. Kuemmerle, C. Lauk, C. Levers, M. Lindner, D. Moser, D. Müller, M. Niedertscheider, M. L. Paracchini, S. Schaphoff, P. H. Verburg, P. J. Verkerk, and K.-H. Erb, "Changes in the spatial patterns of human appropriation of net primary production (HANPP) in Europe 1990-2006," Regional Environmental Change, vol. 16, no. 5, pp. 1225-1238, 2016. (https://boku.ac.at/wiso/isec/data-download) Those data were adapted to fill the entire area (original dataset limited to the EU). We chose those data for their regional precision. 
 Matej, S., Weidinger, F., Kaufmann, L., Roux, N., Gingrich, S., Haberl, H., ... & Erb, K. H. (2025). A global land-use data cube 1992–2020 based on the Human Appropriation of Net Primary Production. Scientific Data, 12(1), 511. and download at https://www.nature.com/articles/s41597-025-04788-1 
 
 **Potential rewilding intervention.** Agricultural abandonment was mapped using the 1-km projections of Ceaușu et al. (2015), produced with the Dyna-CLUE land-use model under four VOLANTE socio-economic scenarios. These scenarios represent alternative trajectories of agricultural practices, urban expansion, policy, and governance. Grid cells were retained as potential rewilding areas when abandonment occurred under at least one scenario. The underlying modeling approach is described by [Verburg and Overmars (2009)](https://doi.org/10.1007/s10980-009-9355-7).
+
 Full reference: 
 Ceaușu, S., Hofmann, M., Navarro, L. M., Carver, S., Verburg, P. H., & Pereira, H. M. (2015). Mapping opportunities and challenges for rewilding in Europe. Conservation Biology, 29(4), 1017-1027. They employed the Dyna-CLUE land-use change model at a 1 km resolution (Verburg, P. H., & Overmars, K. P. (2009). Combining top-down and bottom-up dynamics in land use modeling: Exploring the future of abandoned farmlands in Europe with the Dyna-CLUE model. Landscape Ecology, 24(9), 1167–1181. https://doi.org/10.1007/s10980-009-9355-7) under four socio-economic VOLANTE scenarios. These scenarios capture alternative trajectories of agricultural practices, urban expansion, and policy frameworks across Europe, allowing for the identification of areas most susceptible to farmland abandonment under divergent socio-economic and governance conditions.
 The original data distinguishes 4 categories: 1 = one scenario of abandonment is happening, 2 = two scenarios of abandonment are happening, 3 = three scenarios of abandonment are happening, 4 = four scenarios of abandonment are happening. We decided to include all cases where at least one scenario was happening.
 
 **Rewilding outcome.** Climate mitigation potential was evaluated using estimates of potential and unrealized carbon storage in aboveground biomass, belowground biomass, and soil organic carbon from [Walker et al. (2022)](https://doi.org/10.1073/pnas.2111312119). Potential carbon storage was mapped, while unrealized storage was used to estimate the additional carbon that could be retained if projected abandonment were realized. The complete source dataset is available through [Harvard Dataverse](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/DSDDQK).
+
 Full reference: 
 Walker, W.S., S.R. Gorelik, S.C. Cook-Patton, A. Baccini, M.K. Farina, K.K. Solvik, P.W. Ellis, J. Sanderman, R.A. Houghton, S.M. Leavitt, C.R. Schwalm, and B.W. Griscom. 2022. The global potential for increased storage of carbon on land. Proceedings of the National Academy of Sciences.doi: 10.1073/pnas.2111312119
 
@@ -69,10 +72,10 @@ Effective mesh size was calculated in a 10 x 10 km moving window using ESA land-
 **Potential rewilding intervention.** The same agricultural-abandonment layer used in the mitigation analysis was applied to identify land that could potentially be restored as habitat or incorporated into climate-tracking corridors.
 
 **Rewilding outcome.** Climate adaptation potential was represented by climate velocity, following [Loarie et al. (2009)](https://doi.org/10.1038/nature08649). Annual mean temperature (BIO1) was obtained from WorldClim 2.1 at 30-arc-second resolution. Historical conditions for 1970-2000 were compared with CMIP6 projections for 2061-2080 from CMCC-ESM2 under SSP2-4.5. The annualized temporal temperature gradient was related to the spatial temperature gradient to estimate the rate at which climatic conditions are displaced across the landscape. Additional information on the climate surfaces is provided by [Fick and Hijmans (2017)](https://doi.org/10.1002/joc.5086).
+
 Full reference: 
 Loarie, S. R., Duffy, P. B., Hamilton, H., Asner, G. P., Field, C. B., & Ackerly, D. D. (2009). The velocity of climate change. Nature, 462(7276), 1052–1055. https://doi.org/10.1038/nature08649
 Fick, S. E., & Hijmans, R. J. (2017). WorldClim 2: New 1‐km spatial resolution climate surfaces for global land areas. International Journal Climatology, 37(12), 4302–4315. https://doi.org/10.1002/joc.5086
-
 
 #### 3. Social benefits and risks of wildlife recovery
 
